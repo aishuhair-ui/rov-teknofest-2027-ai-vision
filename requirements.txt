@@ -1,0 +1,13 @@
+# Untuk menjalankan notebook (Colab sudah punya sebagian besar)
+ultralytics>=8.4.0
+opencv-python
+numpy
+pandas
+matplotlib
+tqdm
+pyyaml
+pillow
+ipython
+onnx
+onnxslim
+onnxruntime

@@ -1,0 +1,13 @@
+{
+  "_catatan": "Contoh awal. Timpa dengan deploy_config.json hasil Notebook 03 setelah training.",
+  "recipe": "original",
+  "imgsz": 640,
+  "prescale": 640,
+  "conf": 0.25,
+  "nms_iou": 0.6,
+  "confirm_k": 3,
+  "confirm_m": 5,
+  "stale_ms": 500.0,
+  "camera_timeout_s": 1.0,
+  "class_names": {}
+}

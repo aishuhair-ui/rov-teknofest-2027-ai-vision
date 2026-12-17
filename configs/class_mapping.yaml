@@ -1,0 +1,5 @@
+# Kelas resmi TEKNOFEST 2027 BELUM dikonfirmasi. Jangan isi dengan tebakan.
+status: TODO_konfirmasi
+classes: {}
+# Contoh bentuk setelah dikonfirmasi (MULTICLASS_MAP di Notebook 02):
+#   nama_kelas: "regex nama kategori di dataset sumber"

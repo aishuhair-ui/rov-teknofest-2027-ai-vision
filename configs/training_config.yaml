@@ -1,0 +1,13 @@
+# Titik awal eksperimen (dokumentasi nilai di sel Konfigurasi Notebook 03). Belum hasil tuning.
+model: yolo26n.pt
+imgsz: 960
+epochs: 60
+patience: 20
+batch: 16
+seeds: [0, 1, 2]
+experiments_to_compare:
+  - {model: yolo26n.pt, imgsz: 640}
+  - {model: yolo26n.pt, imgsz: 960}
+  - {model: yolo26s.pt, imgsz: 640}
+selection_split: val
+report_split: test

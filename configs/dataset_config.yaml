@@ -1,0 +1,9 @@
+# Ringkasan nilai untuk sel Konfigurasi Notebook 02 (dokumentasi; notebook tidak membaca file ini otomatis)
+dataset_name: TODO            # isi setelah dataset dipilih
+annotation_format: auto       # auto | coco (termasuk Pascal VOC XML) | yolo
+split_strategy: domain_holdout  # blocks untuk iterasi cepat / grup < 4
+split_ratios: [0.70, 0.20, 0.10]
+random_seed: 42
+resize_long_side: 960         # samakan dengan imgsz training
+enhance_variants: [original, wb_clahe, udcp_clahe]
+turbid_aug_copies: 1
