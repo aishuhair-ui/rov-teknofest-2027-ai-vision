@@ -1,13 +1,14 @@
-# Titik awal eksperimen (dokumentasi nilai di sel Konfigurasi Notebook 03). Belum hasil tuning.
+# Reference defaults for notebooks/rov_pipeline/04_yolo_training_evaluation.ipynb
 model: yolo26n.pt
-imgsz: 960
-epochs: 60
+imgsz: 640
+epochs: 80
 patience: 20
 batch: 16
-seeds: [0, 1, 2]
-experiments_to_compare:
-  - {model: yolo26n.pt, imgsz: 640}
-  - {model: yolo26n.pt, imgsz: 960}
-  - {model: yolo26s.pt, imgsz: 640}
+seed: 42
+workers: 2
 selection_split: val
-report_split: test
+final_report_split: test
+export:
+  format: onnx
+  dynamic: true
+# Use multiple seeds and domain-held-out testing before making robustness claims.
