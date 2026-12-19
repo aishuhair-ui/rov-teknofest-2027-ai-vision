@@ -1,11 +1,12 @@
-# Panduan Training (Google Colab)
+# Panduan Training dan Deployment (Google Colab)
 
-1. Buka notebook dari GitHub di Colab (File > Open notebook > GitHub), pilih runtime **GPU**.
-2. Punya video saja: jalankan `00_video_to_frame.ipynb`, lalu anotasi frame-nya.
-3. Jalankan `01_dataset_audit.ipynb` sampai label bersih. Ia menulis `pengaturan_notebook02.txt` dan ZIP dataset.
-4. Jalankan `02_preprocessing_split.ipynb` dengan pengaturan itu. Periksa overlay label dan `karantina.csv`.
-5. Uji cepat `03_training_evaluasi.ipynb`: `MODEL="yolo26n.pt"`, `IMGSZ=480`, `EPOCHS=3`, `SEEDS=[0]`.
-6. Kalau lancar, jalankan eksperimen di `configs/training_config.yaml` dengan `SEEDS=[0,1,2]`.
-7. Ambil paket dari `03_training_yolo/<dataset>/<RUN_TAG>/deploy/` di Drive.
+## Alur baru
+1. Jalankan `notebooks/rov_pipeline/01_dataset_audit.ipynb`; upload ZIP YOLO dan periksa anotasi.
+2. Jalankan `02_dataset_merge_split.ipynb`; isi DATASETS, names, mapping dan FINAL_CLASSES. Mapping harus ditinjau manual.
+3. Jalankan `03_adaptive_enhancement.ipynb` pada frame representatif dari kamera/lingkungan target.
+4. Jalankan `04_yolo_training_evaluation.ipynb` untuk baseline YOLO26n, validation, test holdout dan ONNX.
+5. Jalankan `05_realtime_inference_benchmark.ipynb` pada video uji; ukur FPS dan latency.
+6. Salin bobot terpilih ke `deployment/models/best.pt`; isi `deployment/deploy_config.json` sesuai eksperimen.
+7. Uji fixed dan adaptive inference di Orange Pi sebelum integrasi kontrol.
 
-Mengganti model, imgsz, epoch, augmentasi, atau data otomatis membuat run baru. Sesi Colab yang terputus bisa dilanjutkan dengan menjalankan ulang notebook.
+Notebook lama di `notebooks/` tetap dipertahankan sebagai workflow sebelumnya. Jangan menganggap training selesai hanya karena file notebook telah diunggah.

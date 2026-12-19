@@ -1,13 +1,20 @@
 {
-  "_catatan": "Contoh awal. Timpa dengan deploy_config.json hasil Notebook 03 setelah training.",
-  "recipe": "original",
+  "model": "models/best.pt",
+  "recipe": "wb_clahe_fast",
+  "enhancement_mode": "adaptive",
   "imgsz": 640,
   "prescale": 640,
   "conf": 0.25,
   "nms_iou": 0.6,
   "confirm_k": 3,
   "confirm_m": 5,
-  "stale_ms": 500.0,
+  "stale_ms": 500,
   "camera_timeout_s": 1.0,
+  "adaptive_window": 5,
+  "adaptive_blur_floor": 12.0,
+  "adaptive_dark_threshold": 65.0,
+  "adaptive_low_contrast": 38.0,
+  "adaptive_contrast_threshold": 52.0,
+  "adaptive_color_cast_threshold": 28.0,
   "class_names": {}
 }

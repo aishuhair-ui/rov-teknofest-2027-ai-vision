@@ -1,5 +1,9 @@
-# Kelas resmi TEKNOFEST 2027 BELUM dikonfirmasi. Jangan isi dengan tebakan.
-status: TODO_konfirmasi
-classes: {}
-# Contoh bentuk setelah dikonfirmasi (MULTICLASS_MAP di Notebook 02):
-#   nama_kelas: "regex nama kategori di dataset sumber"
+# Kelas misi resmi belum dikonfirmasi; jangan menganggap contoh ball sebagai kelas kompetisi resmi.
+status: pending_manual_definition
+final_classes: []
+sources: []
+# Example only:
+# sources:
+#   - dataset: ball_dataset
+#     source_names: {0: plastic_ball}
+#     mapping: {0: ball}

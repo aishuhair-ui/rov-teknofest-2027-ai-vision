@@ -1,0 +1,37 @@
+name: Validate ROV AI Vision pipeline
+
+on:
+  push:
+    branches:
+      - work/five-notebook-ai-vision-pipeline
+  pull_request:
+    branches:
+      - main
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install lightweight runtime dependencies
+        run: python -m pip install --upgrade pip numpy opencv-python-headless
+      - name: Validate notebook JSON
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          files = sorted(Path("notebooks/rov_pipeline").glob("*.ipynb"))
+          assert len(files) == 5, f"Expected 5 notebooks, found {len(files)}"
+          for path in files:
+              data = json.loads(path.read_text(encoding="utf-8"))
+              assert data.get("nbformat") == 4, path
+              assert isinstance(data.get("cells"), list), path
+              print("VALID", path)
+          PY
+      - name: Compile deployment Python files
+        run: python -m py_compile deployment/rov_inference.py deployment/uw_enhance.py deployment/adaptive_enhancement.py scripts/smoke_test_deployment.py
+      - name: Smoke test enhancement runtime
+        run: python scripts/smoke_test_deployment.py
