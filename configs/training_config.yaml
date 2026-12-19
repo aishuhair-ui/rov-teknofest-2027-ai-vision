@@ -3,12 +3,15 @@ model: yolo26n.pt
 imgsz: 640
 epochs: 80
 patience: 20
-batch: 16
+batch: -1              # Ultralytics auto-batch based on available GPU memory
+amp: true              # mixed precision training when supported
+cache: disk            # use ram only if sufficient system memory
+workers: 4
+deterministic: false   # faster CUDA training; seed remains fixed for repeatability
 seed: 42
-workers: 2
 selection_split: val
 final_report_split: test
 export:
   format: onnx
-  dynamic: true
-# Use multiple seeds and domain-held-out testing before making robustness claims.
+  dynamic: false
+# Validate speed, memory and accuracy on the actual Colab GPU and ROV hardware.
