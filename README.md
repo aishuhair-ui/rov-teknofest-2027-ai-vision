@@ -1,28 +1,43 @@
-# ROV TEKNOFEST 2027 - AI Vision
+# ROV TEKNOFEST 2027 — AI Vision
 
-Pipeline deteksi objek bawah air (YOLO26) untuk ROV: dari video mentah sampai program inference yang mengeluarkan data deteksi untuk tim kontrol Pixhawk.
+Tahapan pengembangan dan deployment persepsi visual bawah air untuk ROV.
 
-## Arsitektur
+## Pipeline notebook (branch PR #2)
+1. `notebooks/rov_pipeline/01_dataset_audit.ipynb` — audit gambar, anotasi, class IDs, duplikasi.
+2. `02_dataset_merge_split.ipynb` — merge YOLO dengan mapping kelas eksplisit dan split.
+3. `03_adaptive_enhancement.ipynb` — eksperimen enhancement dan selector heuristik per-frame.
+4. `04_yolo_training_evaluation.ipynb` — training YOLO26n, evaluasi, export ONNX.
+5. `05_realtime_inference_benchmark.ipynb` — video inference, FPS dan latency.
+
+Notebook lama di `notebooks/` tetap dipertahankan sebagai workflow/riwayat sebelumnya. Untuk alur baru, ikuti lima notebook di atas.
+
+## Deployment
+`deployment/rov_inference.py` menjalankan kamera/video/folder → enhancement → YOLO → JSON. Mode:
+- Fixed recipe: `--enhancement-mode fixed --recipe wb_clahe_fast`
+- Adaptive selector: `--enhancement-mode adaptive`
+
+Konfigurasi default dibaca dari `deployment/deploy_config.json`. File ini adalah template; sesuaikan `class_names`, model, ukuran input dan threshold berdasarkan hasil training. Model weights tidak disertakan di Git.
+
+Contoh:
+```bash
+cd deployment
+pip install -r requirements.txt
+python rov_inference.py --source 0 --enhancement-mode adaptive
+python rov_inference.py --source 0 --enhancement-mode adaptive --udp 127.0.0.1:5005
+python rov_inference.py --source test.mp4 --enhancement-mode fixed --recipe original --max-frames 100
 ```
-Kamera -> Orange Pi [enhancement -> YOLO26 -> konfirmasi multi-frame] -> JSON -> Program kontrol -> Pixhawk -> ESC/Motor
-```
-AI hanya menghasilkan data persepsi. Detail: [docs/SYSTEM_ARCHITECTURE.md](docs/SYSTEM_ARCHITECTURE.md)
+
+## Batasan & validasi
+- Selector adaptive adalah heuristik berbasis brightness, contrast, blur dan color cast; bukan neural restoration.
+- Threshold awal perlu dikalibrasi pada video kamera ROV. Enhancement tidak dapat memulihkan detail yang hilang akibat blur berat atau backscatter ekstrem.
+- Bandingkan original vs adaptive dengan test set yang sama: mAP50-95, recall, false positives, latency/FPS.
+- Jalankan tes pada Orange Pi model/OS aktual sebelum menyatakan real-time.
+- Koordinat bbox/center bukan jarak fisik. Tidak ada perintah motor/Pixhawk di program AI.
+- Raw datasets dan model weights besar tidak disimpan di Git.
 
 ## Struktur
-```
-notebooks/    4 notebook: frame, audit, preprocessing+split, training+evaluasi
-deployment/   paket untuk Orange Pi / programmer kontrol
-configs/      dokumentasi nilai konfigurasi awal dan class mapping
-docs/         panduan, protokol output, serah terima
-scripts/      validasi dataset YOLO, ekspor model
-results/      hasil eksperimen (diisi setelah training)
-```
-
-## Cara pakai
-1. **Dataset**: [docs/DATASET_DOCUMENTATION.md](docs/DATASET_DOCUMENTATION.md) (YOLO, COCO, Pascal VOC)
-2. **Notebook dan training YOLO26 di Colab**: [docs/TRAINING_GUIDE.md](docs/TRAINING_GUIDE.md)
-3. **Evaluasi**: [docs/MODEL_EVALUATION.md](docs/MODEL_EVALUATION.md)
-4. **Inference**: [deployment/README_DEPLOYMENT.md](deployment/README_DEPLOYMENT.md)
-5. **Orange Pi**: [docs/INSTALLATION_ORANGE_PI.md](docs/INSTALLATION_ORANGE_PI.md)
-6. **Integrasi Pixhawk**: [docs/AI_OUTPUT_PROTOCOL.md](docs/AI_OUTPUT_PROTOCOL.md) dan [docs/HANDOVER_CONTROL_TEAM.md](docs/HANDOVER_CONTROL_TEAM.md)
-
+- `notebooks/rov_pipeline/`: workflow Colab lima notebook
+- `deployment/`: runtime inference dan enhancement
+- `configs/`: konfigurasi dokumentasi
+- `docs/`: arsitektur, protokol dan panduan
+- `scripts/`: utilitas validasi/ekspor
