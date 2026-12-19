@@ -1,4 +1,4 @@
 ultralytics>=8.4.0
 opencv-python
 numpy
-# untuk model ONNX, tambahkan: onnxruntime
+# Untuk menjalankan model ONNX, pasang onnxruntime yang kompatibel dengan arsitektur/OS Orange Pi.
