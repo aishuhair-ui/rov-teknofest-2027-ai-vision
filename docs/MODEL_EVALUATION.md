@@ -1,13 +1,24 @@
 # Evaluasi Model
 
-**Status: belum ada model yang dievaluasi pada data ROV. Tidak ada angka akurasi yang boleh dikutip saat ini.**
+Status: belum ada hasil evaluasi yang disahkan pada video kamera ROV. Metrik dataset publik/internal tidak boleh diklaim sebagai performa lapangan.
 
-Notebook 03 mengukur: mAP50, mAP50-95, precision, recall, F-beta (beta 0.5), false positive / false negative, AP per domain, evaluasi per urutan frame, uji stres air keruh sintetis, dan latensi.
+## Metrik
+- Precision, recall, mAP50, mAP50-95 per kelas.
+- Confusion matrix, false positives dan false negatives.
+- AP/recall berdasarkan domain (kamera, lokasi, kejernihan, pencahayaan).
+- p50/p95 latency dan FPS pada perangkat target.
+- Konsistensi deteksi antar-frame dan dropped frames.
 
-Aturan:
-- Model, varian enhancement, ambang, dan gerbang domain terburuk dipilih di **val**. **Test** hanya untuk melaporkan.
-- Keputusan antar varian memakai minimal 3 seed.
-- Latensi/FPS yang dipakai untuk keputusan harus diukur di Orange Pi.
-- Uji akhir memakai video ROV yang tidak pernah masuk training.
+## Perbandingan enhancement
+Bandingkan original, fixed recipe dan adaptive pada test set/video yang sama. Laporkan metrik deteksi dan latency, bukan kualitas visual saja. Jika enhancement mempercantik gambar tetapi menurunkan recall, jangan deploy metode tersebut.
 
-TODO setelah training: tabel hasil per varian, performa per kelas, confusion matrix, hasil video uji, FPS di Orange Pi.
+## Validitas
+- Gunakan split berdasarkan video/session bila data berasal dari video.
+- Simpan domain holdout terpisah untuk uji generalisasi.
+- Pilih model dan threshold pada validation; test hanya untuk pelaporan final.
+- Gunakan beberapa seed untuk klaim stabilitas.
+- Uji akhir dengan video ROV yang tidak masuk training.
+
+| Model/variant | Test mAP50-95 | Recall | p95 latency (ms) | FPS | Hardware |
+|---|---:|---:|---:|---:|---|
+| Pending | — | — | — | — | — |
