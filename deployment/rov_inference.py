@@ -24,7 +24,8 @@ import cv2
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
-import uw_enhance as uw  # noqa: E402  (file yang SAMA dengan yang dipakai saat training)
+import uw_enhance as uw  # noqa: E402
+from adaptive_enhancement import AdaptiveStreamEnhancer  # noqa: E402
 
 SCHEMA_VERSION = "1.0"
 IMG_EXT = (".jpg", ".jpeg", ".png", ".bmp", ".tif", ".tiff", ".webp")
@@ -175,6 +176,7 @@ def main():
     ap.add_argument("--model", default=default_model(), help="default: models/best.pt di samping skrip ini")
     ap.add_argument("--source", required=True, help="indeks kamera (0), /dev/videoN, rtsp://..., file video, atau folder gambar")
     ap.add_argument("--recipe")
+    ap.add_argument("--enhancement-mode", choices=("fixed", "adaptive"), help="fixed memakai recipe; adaptive memilih original/CLAHE/WB+CLAHE per frame")
     ap.add_argument("--imgsz", type=int)
     ap.add_argument("--prescale", type=int)
     ap.add_argument("--conf", type=float)
@@ -204,6 +206,7 @@ def main():
         log("Model tidak ditemukan. Latih dulu dengan notebook 03, lalu taruh best.pt di deployment/models/ atau isi --model.")
         sys.exit(2)
     recipe = opt(a.recipe, "recipe", "original")
+    enhancement_mode = opt(a.enhancement_mode, "enhancement_mode", "fixed")
     imgsz = opt(a.imgsz, "imgsz", 640)
     conf = opt(a.conf, "conf", 0.25)
     iou = opt(a.iou, "nms_iou", 0.6)
@@ -217,7 +220,15 @@ def main():
     model = YOLO(a.model, task="detect")
     if not names:
         names = dict(getattr(model, "names", None) or {})
-    enh = uw.StreamEnhancer(recipe, long_side=pre, alpha=0.1)
+    if enhancement_mode == "adaptive":
+        enh = AdaptiveStreamEnhancer(long_side=pre, window=int(cfg.get("adaptive_window", 5)),
+                                     blur_floor=float(cfg.get("adaptive_blur_floor", 12.0)),
+                                     dark_threshold=float(cfg.get("adaptive_dark_threshold", 65.0)),
+                                     low_contrast=float(cfg.get("adaptive_low_contrast", 38.0)),
+                                     contrast_threshold=float(cfg.get("adaptive_contrast_threshold", 52.0)),
+                                     color_cast_threshold=float(cfg.get("adaptive_color_cast_threshold", 28.0)))
+    else:
+        enh = uw.StreamEnhancer(recipe, long_side=pre, alpha=0.1)
     sock = dest = None
     if a.udp:
         host, port = a.udp.rsplit(":", 1)
@@ -232,7 +243,7 @@ def main():
             except OSError as e:
                 log("UDP gagal:", e)
 
-    log(f"model={a.model} resep={recipe} prescale={pre} imgsz={imgsz} conf={conf:.2f} "
+    log(f"model={a.model} enhancement_mode={enhancement_mode} resep={recipe} prescale={pre} imgsz={imgsz} conf={conf:.2f} "
         f"konfirmasi={conf_f.k}/{conf_f.m} stale={stale_ms}ms")
     # pemanasan, supaya frame pertama tidak salah dianggap kedaluwarsa
     import numpy as np
