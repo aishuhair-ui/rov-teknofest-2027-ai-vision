@@ -1,19 +1,16 @@
 # Dokumentasi Dataset
 
-**Status: dataset ROV belum diaudit.** Belum ada dataset yang diserahkan saat repo ini dibuat.
+Notebook pipeline baru menerima dataset YOLO Detection dalam ZIP/folder.
 
-## Format yang dibaca
-- YOLO TXT (`images/` + `labels/`, atau .txt di samping gambar)
-- COCO JSON, termasuk beberapa file sekaligus (mis. ekspor Roboflow train/valid/test)
-- Pascal VOC XML
+## Format label
+Satu baris per objek: `class_id x_center y_center width height`. Koordinat dinormalisasi 0–1. Gambar berisi objek harus memiliki file label yang sesuai.
 
-## Aturan
-- File label `.txt` kosong = gambar negatif terverifikasi. Gambar tanpa file label = belum dianotasi, tidak dipakai.
-- Gambar yang semua kotaknya tidak valid masuk `karantina.csv` dan tidak dipakai sebagai latar.
-- Frame dari satu rekaman berada dalam satu grup. Untuk evaluasi yang jujur pakai `domain_holdout`.
-- Dataset enhancement atau tracking tidak otomatis bisa dipakai untuk deteksi.
+Dataset dari Roboflow, Kaggle atau GitHub harus dikonversi ke format YOLO Detection sebelum masuk Notebook 02. Jangan mengasumsikan class ID antar dataset sama.
 
-## Diisi setelah audit Notebook 01
-| Dataset | Sumber | Lisensi | Gambar | Kelas | Catatan |
-|---|---|---|---|---|---|
-| TODO | | | | | |
+## Multi-dataset
+Untuk setiap sumber, deklarasikan root folder, dictionary ID → nama kelas asli, dan mapping ID → kelas final. Mapping hanya boleh menyatukan kelas yang semantik anotasinya setara.
+
+## Split dan leakage
+Random image split adalah baseline. Frame dari video/session sama sebaiknya dikelompokkan ke split sama. Untuk klaim generalisasi, gunakan domain holdout terpisah (kamera, lokasi, kondisi air).
+
+Gambar tanpa label tidak otomatis background. Pastikan tidak ada objek target sebelum dipakai sebagai negative sample.
