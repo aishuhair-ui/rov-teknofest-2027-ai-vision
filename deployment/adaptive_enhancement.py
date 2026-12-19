@@ -21,9 +21,11 @@ class AdaptiveStreamEnhancer:
         self.low_contrast = low_contrast
         self.contrast_threshold = contrast_threshold
         self.color_cast_threshold = color_cast_threshold
+        self.fast_enhancer = uw.StreamEnhancer("wb_clahe_fast", long_side=None, alpha=0.1)
 
     def reset(self):
         self.history.clear()
+        self.fast_enhancer.reset()
 
     @staticmethod
     def assess(bgr):
@@ -63,7 +65,7 @@ class AdaptiveStreamEnhancer:
         elif selected == "clahe":
             output = uw.clahe_lab(working)
         elif selected == "wb_clahe_fast":
-            output = uw.StreamEnhancer("wb_clahe_fast", long_side=None, alpha=0.1)(working)
+            output = self.fast_enhancer(working)
         else:
             raise RuntimeError("Unsupported adaptive recipe: " + selected)
         self.last_metrics = metrics
