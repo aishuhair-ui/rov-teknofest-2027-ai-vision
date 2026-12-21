@@ -217,7 +217,18 @@ def main():
     model = YOLO(a.model, task="detect")
     if not names:
         names = dict(getattr(model, "names", None) or {})
-    enh = uw.StreamEnhancer(recipe, long_side=pre, alpha=0.1)
+    if recipe == "rt_enhance":
+        # enhancement realtime (rt_enhance.py): preset/parameter dari deploy_config.json ("rt_preset" / "rt_params" = path JSON)
+        from rt_enhance import EnhanceParams, PRESETS, RealtimeEnhancer
+        rt_params = cfg.get("rt_params")
+        if rt_params:
+            rt_params = rt_params if os.path.isabs(rt_params) else os.path.join(HERE, rt_params)
+            enh = RealtimeEnhancer(EnhanceParams.load(rt_params))
+        else:
+            enh = RealtimeEnhancer(preset=cfg.get("rt_preset") or "green_pond")
+        enh.update(work_side=int(pre or 0))
+    else:
+        enh = uw.StreamEnhancer(recipe, long_side=pre, alpha=0.1)
     sock = dest = None
     if a.udp:
         host, port = a.udp.rsplit(":", 1)
